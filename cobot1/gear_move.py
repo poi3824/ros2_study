@@ -9,7 +9,7 @@ rclpy.init(args=sys.argv)
 ROBOT_ID = "dsr01"
 ROBOT_MODEL = "m0609"
 VELOCITY, ACC = 30, 30
-CUSTOM_STIFFNESS = [3000, 3000, 300, 400, 400, 400]
+CUSTOM_STIFFNESS = [3000, 3000, 100, 400, 400, 400]
 
 DR_init.__dsr__id = ROBOT_ID
 DR_init.__dsr__model = ROBOT_MODEL
@@ -26,7 +26,9 @@ from DSR_ROBOT2 import *
 pos1_pose_up = posx(574.07, 149.69, 340.0, 0.0, -180.0, 0.0)
 
 # 2번 위치 위쪽 좌표
-pos2_pose_up = posx(276.04, 147.85, 340.75, 0.0, -180.0, 0.0)
+pos3_pose_up = posx(276.04, 147.85, 340.75, 0.0, -180.0, 0.0)
+
+pos2_pose_up = posx(274.45, -151.64, 340.0, 0.0, -180.0, 0.0)
 
 # 외력 감지 기준값
 FORCE_THRESHOLD = -5.0
@@ -35,7 +37,7 @@ FORCE_THRESHOLD = -5.0
 GRIPPER_Z_OFFSET = 45.0
 
 # 아래로 내려갈 거리
-DOWN_DISTANCE = 50.0
+DOWN_DISTANCE = 85.0
 
 # 그리퍼 상태
 # 0 : 물체를 잡고 있지 않은 상태
@@ -51,7 +53,7 @@ def gripper_init():
     global gripper_status
 
     # 1번 위치 위쪽으로 이동
-    movel(pos1_pose_up, 50, 50)
+    movel(pos3_pose_up, 50, 50)
 
     # 그리퍼 열기
     open_gripper()
@@ -99,7 +101,7 @@ def close_gripper(contact_pos):
     # 그리퍼 닫기
     set_digital_output(2, OFF)
     set_digital_output(1, ON)
-    mwait(1.5)
+    mwait(3)
 
     # 그리퍼 상태 변경
     gripper_status = 1
@@ -212,7 +214,7 @@ def place_at(up_pose):
     # 내려놓은 후 다시 위쪽 위치로 이동
     movel(up_pose, 50, 50)
 
-    return
+    return contact_pos
 
 
 def start():
@@ -221,16 +223,16 @@ def start():
     print("start!")
     gripper_init()
     # 1번 위치에서 내려가서 물체 잡기
-    pick_at(pos1_pose_up)
-
-    # 2번 위치로 이동 후 내려가서 물체 내려놓기
-    place_at(pos2_pose_up)
-
-    # 2번 위치에서 다시 내려가서 물체 잡기
     pick_at(pos2_pose_up)
 
-    # 1번 위치로 이동 후 내려가서 물체 내려놓기
+    # 2번 위치로 이동 후 내려가서 물체 내려놓기
     place_at(pos1_pose_up)
+
+    # 2번 위치에서 다시 내려가서 물체 잡기
+    pick_at(pos1_pose_up)
+
+    # 1번 위치로 이동 후 내려가서 물체 내려놓기
+    place_at(pos2_pose_up)
 
 
 # ===============================
