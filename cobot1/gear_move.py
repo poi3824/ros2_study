@@ -9,6 +9,7 @@ rclpy.init(args=sys.argv)
 ROBOT_ID = "dsr01"
 ROBOT_MODEL = "m0609"
 VELOCITY, ACC = 30, 30
+# z 축 강성 100으로 낮춰 -z축으로  힘을 더 많이 받을 수 있도록 강성을 낮춰줌
 CUSTOM_STIFFNESS = [3000, 3000, 100, 400, 400, 400]
 
 DR_init.__dsr__id = ROBOT_ID
